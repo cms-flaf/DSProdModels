@@ -1,0 +1,176 @@
+# H->mumu signal, POWHEG + Pythia8, at the Higgs masses central production lacks: gluon fusion
+# and vector-boson fusion at mH = 115, 120, 130 and 135 GeV -- 8 points. Central production has
+# POWHEG H->mumu at M-125 only (M-120/M-130 exist only as aMC@NLO; nothing at all at M-115/M-135,
+# verified on DAS), and these reproduce its M-125 setup at the other masses: the same cards with
+# only `hmass` changed, the same fragments with only `25:m0` changed (models/H/README.md).
+#
+# ONE setup for every era it produces: `events_total` is given per era. The counts are the central
+# 2024 M-125 statistics per pb-1, applied to every era: central Summer24 MC -- the nominal sample
+# plus its ext1 of the same size -- serves 2024, 2025 and 2026, i.e. 246522 pb-1 (the luminosity
+# the X_HH setups use for 2024), against 7989.51 (2022), 26674.92 (2022EE), 17964.22 (2023) and
+# 9676.74 pb-1 (2023BPix) from FLAF's `config/<era>/global.yaml`. Central, McM requested totals
+# (DAS agrees except 2022EE ggF, 691 000, and 2022 VBF, 399 316; 2024 is v2 + ext1):
+#
+#     era            ggF central  ev/pb-1   VBF central  ev/pb-1
+#     Run3_2022          200 000    25.03       400 000    50.07
+#     Run3_2022EE        700 000    26.24     1 400 000    52.48
+#     Run3_2023          600 000    33.40     1 200 000    66.80
+#     Run3_2023BPix      300 000    31.00       600 000    62.00
+#     Run3_2024        5 600 000    22.72    11 200 000    45.43   <- the reference
+#
+# N(era) = (central 2024 / 246522 pb-1) x L(era), rounded UP to a whole number of merged files
+# (50 000 events, `events_per_job` x `files_per_merge` below), the same for every mass; 2024 then
+# equals central:
+#
+#     era            ggF           VBF
+#     Run3_2022          200 000       400 000
+#     Run3_2022EE        650 000     1 250 000
+#     Run3_2023          450 000       850 000
+#     Run3_2023BPix      250 000       450 000
+#     Run3_2024        5 600 000    11 200 000
+#
+# Totals: 7.15 M (ggF) + 14.15 M (VBF) = 21.3 M events per mass, 85.2 M for the four masses --
+# 18.0 M in NanoAOD v12 (2022-2023BPix) and 67.2 M in v15 (2024), i.e. about 95 + 453 GB at the
+# 5.29 / 6.74 kB per event measured on the X_HH samples (not yet measured for these).
+#
+# The gridpacks: the central POWHEG M-120 and M-130 ones are mirrored in DSProdGridpacks, so only
+# M-115 and M-135 are built by MakeGridpack (POWHEG-BOX rev3987 in CMSSW_12_4_11_patch3 /
+# slc7_amd64_gcc10, as the central ones were).
+#
+# Backend-agnostic: run with --workflow local|htcondor|crab. Produce a subset with
+# `--points '<glob>'` and a short check with `--test <n-events>`; neither needs another setup.
+process: H
+conditions: config/conditions_Run3.yaml
+
+# product directory under fs_default; FLAF consumes
+# <fs_default>/<output>/nanoAOD_<version>/<era>/<point>/nano_<version>_<n>.root
+output: Hto2Mu
+
+eras: [ Run3_2022, Run3_2022EE, Run3_2023, Run3_2023BPix, Run3_2024 ]
+
+# NanoAOD versions per era, as the central samples have them: v12 for 2022-2023BPix, v15 for 2024.
+nano_versions:
+  Run3_2022: [ v12 ]
+  Run3_2022EE: [ v12 ]
+  Run3_2023: [ v12 ]
+  Run3_2023BPix: [ v12 ]
+  Run3_2024: [ v15 ]
+
+first_step: LHEGS
+last_step: NANO
+
+# 1000 events per job, 50 jobs per merged file = 50 000 events per FLAF-facing file, as in the
+# X_HH setups; every `events_total` above is a whole number of such files.
+events_per_job: 1000
+files_per_merge: 50
+
+# What one job asks its batch system for. RunProd and NanoMergeTask carry the X_HH numbers over
+# unchanged -- the same fused LHEGS->NANO chain and the same merge -- as a starting point: no job
+# of this production has been measured at production length yet (POWHEG adds 884 in-run weights
+# at the LHE step). Revise them here once one has, and override a single run with
+# `--RunProd-max-runtime`/`--RunProd-memory`/`--RunProd-n-cpus`.
+resources:
+  RunProd:
+    max_runtime: 16
+    memory: 10000
+    n_cpus: 4
+
+  # POWHEG gridpack generation, single-core (pwhg_main is serial). The central M-125 builds took
+  # 1.6 h (ggF) and 2.5 h (VBF), and M-120/M-130 1.8 h, read from the member times of their
+  # tarballs on unknown 2023 hardware; 12 h leaves room for a slower node. No `memory`, as for
+  # X_HH: the build needs well under the 3000 MB a one-core CRAB job gets without asking.
+  MakeGridpack:
+    max_runtime: 12
+    n_cpus: 1
+
+  NanoMergeTask:
+    max_runtime: 3
+    memory: 5000
+    n_cpus: 1
+
+# Points are named as the central M-125 dataset at their mass (its 2022-2023 DAS spelling), with
+# `production_mode` (the cards and the POWHEG process) and `final_state` (with the mass, the gen
+# fragment `models/H/Powheg/13p6TeV/fragments/<production_mode>_<final_state>_M-<mass>.py`).
+points:
+  # ---- gluon fusion ----
+  - name: GluGluHto2Mu_M-115_TuneCP5_13p6TeV_powheg-pythia8
+    production_mode: GluGluH
+    final_state: 2Mu
+    mass: 115
+    events_total:
+      Run3_2022: 200000
+      Run3_2022EE: 650000
+      Run3_2023: 450000
+      Run3_2023BPix: 250000
+      Run3_2024: 5600000
+  - name: GluGluHto2Mu_M-120_TuneCP5_13p6TeV_powheg-pythia8
+    production_mode: GluGluH
+    final_state: 2Mu
+    mass: 120
+    events_total:
+      Run3_2022: 200000
+      Run3_2022EE: 650000
+      Run3_2023: 450000
+      Run3_2023BPix: 250000
+      Run3_2024: 5600000
+  - name: GluGluHto2Mu_M-130_TuneCP5_13p6TeV_powheg-pythia8
+    production_mode: GluGluH
+    final_state: 2Mu
+    mass: 130
+    events_total:
+      Run3_2022: 200000
+      Run3_2022EE: 650000
+      Run3_2023: 450000
+      Run3_2023BPix: 250000
+      Run3_2024: 5600000
+  - name: GluGluHto2Mu_M-135_TuneCP5_13p6TeV_powheg-pythia8
+    production_mode: GluGluH
+    final_state: 2Mu
+    mass: 135
+    events_total:
+      Run3_2022: 200000
+      Run3_2022EE: 650000
+      Run3_2023: 450000
+      Run3_2023BPix: 250000
+      Run3_2024: 5600000
+  # ---- vector-boson fusion ----
+  - name: VBFHto2Mu_M-115_TuneCP5_withDipoleRecoil_13p6TeV_powheg-pythia8
+    production_mode: VBFH
+    final_state: 2Mu
+    mass: 115
+    events_total:
+      Run3_2022: 400000
+      Run3_2022EE: 1250000
+      Run3_2023: 850000
+      Run3_2023BPix: 450000
+      Run3_2024: 11200000
+  - name: VBFHto2Mu_M-120_TuneCP5_withDipoleRecoil_13p6TeV_powheg-pythia8
+    production_mode: VBFH
+    final_state: 2Mu
+    mass: 120
+    events_total:
+      Run3_2022: 400000
+      Run3_2022EE: 1250000
+      Run3_2023: 850000
+      Run3_2023BPix: 450000
+      Run3_2024: 11200000
+  - name: VBFHto2Mu_M-130_TuneCP5_withDipoleRecoil_13p6TeV_powheg-pythia8
+    production_mode: VBFH
+    final_state: 2Mu
+    mass: 130
+    events_total:
+      Run3_2022: 400000
+      Run3_2022EE: 1250000
+      Run3_2023: 850000
+      Run3_2023BPix: 450000
+      Run3_2024: 11200000
+  - name: VBFHto2Mu_M-135_TuneCP5_withDipoleRecoil_13p6TeV_powheg-pythia8
+    production_mode: VBFH
+    final_state: 2Mu
+    mass: 135
+    events_total:
+      Run3_2022: 400000
+      Run3_2022EE: 1250000
+      Run3_2023: 850000
+      Run3_2023BPix: 450000
+      Run3_2024: 11200000
