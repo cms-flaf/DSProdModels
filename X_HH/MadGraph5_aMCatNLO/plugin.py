@@ -113,15 +113,11 @@ class XHH(ProcessCustomization):
         mass = point.params.get("mass")
         problems = []
         if not point.name.startswith(mode):
-            problems.append(
-                f"is produced as {mode}, which its name does not start with"
-            )
+            problems.append(f"is produced as {mode}, which its name does not start with")
         if final_state not in point.name:
             problems.append(f"decays to {final_state}, which its name does not carry")
         if mass is None or not point.name.endswith(f"_M-{mass}"):
-            problems.append(
-                f"carries mass {mass!r}, so its name should end with `_M-{mass}`"
-            )
+            problems.append(f"carries mass {mass!r}, so its name should end with `_M-{mass}`")
         if problems:
             raise ValueError(f"point {point.name!r} " + "; ".join(problems))
 
