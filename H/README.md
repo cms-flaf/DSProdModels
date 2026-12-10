@@ -55,8 +55,8 @@ Powheg/
     └── fragments/               <production_mode>_<final_state>_M-<mass>.py
 ```
 
-A fragment carries the mode and the mass in its file name because CMSSW links it into a release
-shared by every model by that name alone.
+A fragment carries the mode and the mass in its file name because DSProd links it into a release
+shared by every model by that name alone (an existing link of that name is reused).
 
 ## Production setup: `Run3_Hto2Mu.yaml`
 

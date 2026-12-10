@@ -63,8 +63,9 @@ a new production mode one more cards directory.
 - **`<comEnergy>/`** — the innermost level (e.g. `13p6TeV`), holding only the energy-specific
   inputs: the genproductions `cards/` — one directory per production mode — and the gen
   `fragments/`, whose file names are the `final_state:` values a setup point can ask for. Both use
-  the DAS tokens of the corresponding central samples. CMSSW links a fragment by its file name into
-  a release every model shares, so fragment names must be unique across models; a fragment that
+  the DAS tokens of the corresponding central samples. DSProd links a fragment by its file name
+  into a release every model shares, reusing an existing link of that name, so fragment names must
+  be unique across models; a fragment that
   also depends on the production mode or the mass carries them in its name (`H`:
   `GluGluH_2Mu_M-115.py`).
 

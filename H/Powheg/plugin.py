@@ -10,8 +10,8 @@ both, with the tokens of the corresponding central dataset on DAS
     final_state: 2Mu            -> fragment   <comEnergy>/fragments/GluGluH_2Mu_M-<mass>.py
 
 Unlike X_HH's, a fragment here depends on the mass too -- the central fragments set `25:m0` -- and
-on the production mode (`POWHEG:nFinal`, VBF's dipole recoil), and CMSSW links fragments by their
-file name, so each (mode, final state, mass) has its own file.
+on the production mode (`POWHEG:nFinal`, VBF's dipole recoil), and DSProd links fragments into
+the release by their file name, so each (mode, final state, mass) has its own file.
 
 Co-located per generator: the energy-specific inputs live in the `<comEnergy>/` subdirectory next
 to this file; `com_energy(era)` selects which one. See the process README (`../README.md`).
