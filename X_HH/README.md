@@ -14,10 +14,14 @@ dataset uses **on DAS**:
     final_state: 2B2JLNu                            # -> fragments/2B2JLNu.py
 ```
 
-Both are open sets, and neither needs code:
+Both are open sets:
 
-- **another final state** = another fragment in `fragments/`, named after its DAS token. It shares
-  the cards and the gridpacks, since the decays happen after the generator;
+- **another final state** = another fragment in `fragments/`, named after its DAS token, plus one
+  entry appended to the plugin's `FINAL_STATE_SEED_VARIANTS`. It shares the cards and the
+  gridpacks, since the decays happen after the generator — and therefore needs LHE seeds of its
+  own: DSProd derives them from this number, and two final states with the same one would
+  generate the same events (the plugin refuses a final state without an entry, and an existing
+  value never changes);
 - **another production mode** (VBF, …) = another directory in `cards/` plus one entry in the
   plugin's `PRODUCTION_MODES` (which also holds the gridpack naming of that mode). The fragments,
   the tasks and the gridpack store are unaffected.

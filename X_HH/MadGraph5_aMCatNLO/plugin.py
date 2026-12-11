@@ -9,10 +9,11 @@ central dataset uses on DAS
     production_mode: GluGlutoRadion    -> cards      <comEnergy>/cards/GluGlutoRadion/
     final_state: 2B2JLNu               -> fragment   <comEnergy>/fragments/2B2JLNu.py
 
-Both are open sets: another final state is another fragment, and another production mode (VBF, …)
-is another cards directory plus one `PRODUCTION_MODES` entry — the tasks and the gridpack store
-layout stay as they are. Final states of one production point share a gridpack, since the decays
-happen after the generator.
+Both are open sets: another final state is another fragment plus one `FINAL_STATE_SEED_VARIANTS`
+entry, and another production mode (VBF, …) is another cards directory plus one `PRODUCTION_MODES`
+entry — the tasks and the gridpack store layout stay as they are. Final states of one production
+point share a gridpack, since the decays happen after the generator, which is why each needs its
+own LHE seeds.
 
 Co-located per generator: this plugin is shared across center-of-mass energies. The
 energy-specific inputs (genproductions cards, gen fragments) live in the `<comEnergy>/`
@@ -44,6 +45,11 @@ PRODUCTION_MODES = {
 
 #: production mode of a point that does not name one (and of a setup with no default)
 DEFAULT_PRODUCTION_MODE = "GluGlutoRadion"
+
+#: LHE seed variant per final state (`seed_variant`): the final states of one production point
+#: share its gridpack, in every setup, so each needs its own seeds. Append only -- a value must
+#: never change once a final state has been produced.
+FINAL_STATE_SEED_VARIANTS = {"2B2JLNu": 0, "2B2L2Nu": 1, "2B2Tau": 2}
 
 
 @register_process
@@ -152,6 +158,15 @@ class XHH(ProcessCustomization):
         # one production point shares this gridpack
         template = PRODUCTION_MODES[self.production_mode(point)]["gridpack"]
         return template.format(**point.params)
+
+    def seed_variant(self, point):
+        final_state = self.final_state(point)
+        if final_state not in FINAL_STATE_SEED_VARIANTS:
+            raise ValueError(
+                f"final state {final_state!r} has no LHE seed variant; append one to "
+                "FINAL_STATE_SEED_VARIANTS"
+            )
+        return FINAL_STATE_SEED_VARIANTS[final_state]
 
     def gridpack_rel_path(self, point, era=None):
         # the DSProdGridpacks store mirrors this model's layout level for level:

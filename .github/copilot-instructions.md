@@ -59,6 +59,15 @@ to refuse a point whose name disagrees with its own `production_mode`, `final_st
 DSProd's `test/test_shipped_setups.py` calls it for every point of every shipped setup. A model
 that does not implement the hook still needs the convention checked by hand.
 
+### Points that share a gridpack need distinct seed variants
+
+DSProd derives each job's LHE seed from its era, the plugin's `seed_variant(point)` and its job
+index. Points that read the same gridpack -- `X_HH`'s final states, in the bbWW and the bbττ setup
+alike -- must return different values, or they generate the same LHE events. `X_HH` keeps them in
+`FINAL_STATE_SEED_VARIANTS`: a new final state appends an entry (the plugin refuses one without),
+and an existing value never changes, since that re-seeds the remaining jobs of a running
+production onto another final state's events.
+
 ### Era coverage must be complete and intentional
 
 `eras`, `nano_versions` and any per-era mapping must agree with each other and with the conditions
