@@ -63,7 +63,18 @@ a new production mode one more cards directory.
 - **`<comEnergy>/`** — the innermost level (e.g. `13p6TeV`), holding only the energy-specific
   inputs: the genproductions `cards/` — one directory per production mode — and the gen
   `fragments/`, whose file names are the `final_state:` values a setup point can ask for. Both use
-  the DAS tokens of the corresponding central samples.
+  the DAS tokens of the corresponding central samples. DSProd links a fragment by its file name
+  into a release every model shares, reusing an existing link of that name, so fragment names must
+  be unique across models; a fragment that
+  also depends on the production mode or the mass carries them in its name (`H`:
+  `GluGluH_2Mu_M-115.py`).
+
+## Models
+
+| process | generator | what | setups |
+|---|---|---|---|
+| [`X_HH`](X_HH/README.md) | MadGraph5_aMCatNLO | resonant `gg -> X -> HH`, HH undecayed; bbWW and bbττ final states | `Run3_XHHbbWW`, `Run3_XHHbbtautau` |
+| [`H`](H/README.md) | Powheg | single Higgs boson, gluon fusion and VBF, H undecayed; H -> μμ | `Run3_Hto2Mu` |
 
 Only `plugin.py`, `cards/`, one fragment, and the READMEs are required. `filters/`, `scripts/`,
 and `models/` appear only when a model actually needs them.

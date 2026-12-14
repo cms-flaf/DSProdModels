@@ -100,11 +100,12 @@ numbers were obtained.
 
 ## Repository facts
 
-Verified 2026-08-27; re-check before relying on any of it.
+Verified 2026-08-27 (models 2026-12-10); re-check before relying on any of it.
 
 | | |
 |---|---|
-| Layout | `<process>/` (e.g. `X_HH/`) containing `README.md`, `setups/*.yaml`, and `<generator>/` (e.g. `MadGraph5_aMCatNLO/`) with `plugin.py` and `<comEnergy>/` holding `cards/<production_mode>/` and `fragments/<final_state>.py` |
+| Layout | `<process>/` (e.g. `X_HH/`) containing `README.md`, `setups/*.yaml`, and `<generator>/` (e.g. `MadGraph5_aMCatNLO/`) with `plugin.py` and `<comEnergy>/` holding `cards/<production_mode>/` and `fragments/<final_state>.py` (`H`: `fragments/<production_mode>_<final_state>_M-<mass>.py`) |
+| Models | `X_HH` (MadGraph5_aMCatNLO; setups `Run3_XHHbbWW`, `Run3_XHHbbtautau`) and `H` (Powheg, `powheg.input` cards; setup `Run3_Hto2Mu`) |
 | Consumed by | `cms-flaf/DSProd`, as the `models` submodule |
 | Related | gridpacks in `cms-flaf/DSProdGridpacks` (CERN GitLab, sparse LFS); conditions in `DSProd/config/conditions_Run3.yaml` |
 | CI | **none** — no workflows in this repository |
