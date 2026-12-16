@@ -263,10 +263,10 @@ setup's per-era list and never widens it.
   legitimate across the whole grid, both spins included.
 - **Central gridpacks** — the standard mass points exist on cvmfs under
   `/cvmfs/cms.cern.ch/phys_generator/gridpacks/RunIII/13p6TeV/.../GF_HH_Spin0/Radion_hh_narrow_M<mass>_*`
-  and are mirrored into [DSProdGridpacks](https://github.com/cms-flaf/DSProdGridpacks) under
-  `X_HH/MadGraph5_aMCatNLO/13p6TeV/GluGlutoRadion/GluGlutoRadiontoHH_M-<mass>/` — **the same levels
-  and the same DAS tokens as here**, with `cards/<production_mode>/` on this side matching
-  `<production_mode>/` on that one. `ImportGridpack` copies one from there; a mass with no stored
+  and are mirrored into [DSProdGridpacks](https://gitlab.cern.ch/cms-flaf/DSProdGridpacks) under
+  `X_HH/MadGraph5_aMCatNLO/13p6TeV/NNPDF31_nnlo_as_0118_nf_4_mc_hessian/GluGlutoRadion/GluGlutoRadiontoHH_M-<mass>/`
+  (and similarly for `GluGlutoBulkGraviton`) — mirroring the model layout with the LHAPDF set name
+  inserted after `<comEnergy>`. `ImportGridpack` copies one from there; a mass with no stored
   gridpack is generated from the cards instead. Per-gridpack provenance (source file, size, sha256)
   is documented in each gridpack's own `README.md` there.
 
