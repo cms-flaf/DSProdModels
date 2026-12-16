@@ -45,6 +45,9 @@ PRODUCTION_MODES = {
 #: production mode of a point that does not name one (and of a setup with no default)
 DEFAULT_PRODUCTION_MODE = "GluGlutoRadion"
 
+#: LHAPDF set name of the central and generated X_HH gridpacks (`lhaid 325500`, 4-flavor scheme).
+PDF = "NNPDF31_nnlo_as_0118_nf_4_mc_hessian"
+
 
 @register_process
 class XHH(ProcessCustomization):
@@ -55,6 +58,17 @@ class XHH(ProcessCustomization):
         """Center-of-mass-energy subfolder for `era`. All current eras are Run3 (13.6 TeV);
         extend this mapping when the model spans several energies."""
         return "13p6TeV"
+
+    def pdf(self, point, era=None):
+        """LHAPDF set name for `point` (store directory level after `<comEnergy>`)."""
+        if "pdf" in point.params:
+            pdf = point.params["pdf"]
+            if not isinstance(pdf, str) or pdf != PDF:
+                raise ValueError(
+                    f"point {point.name!r}: `X_HH` cards use {PDF!r}, got `pdf`={pdf!r}"
+                )
+            return pdf
+        return PDF
 
     def _cme_dir(self, era=None):
         return os.path.join(_HERE, self.com_energy(era))
@@ -103,15 +117,20 @@ class XHH(ProcessCustomization):
         three tokens checked here, which is what makes the check possible at all.
         """
         mode = self.production_mode(point)
+        self.pdf(point)
         final_state = self.final_state(point)
         mass = point.params.get("mass")
         problems = []
         if not point.name.startswith(mode):
-            problems.append(f"is produced as {mode}, which its name does not start with")
+            problems.append(
+                f"is produced as {mode}, which its name does not start with"
+            )
         if final_state not in point.name:
             problems.append(f"decays to {final_state}, which its name does not carry")
         if mass is None or not point.name.endswith(f"_M-{mass}"):
-            problems.append(f"carries mass {mass!r}, so its name should end with `_M-{mass}`")
+            problems.append(
+                f"carries mass {mass!r}, so its name should end with `_M-{mass}`"
+            )
         if problems:
             raise ValueError(f"point {point.name!r} " + "; ".join(problems))
 
@@ -119,11 +138,18 @@ class XHH(ProcessCustomization):
     def enumerate_points(self, process_cfg):
         events_per_job = process_cfg.get("events_per_job", 0)
         default_mode = process_cfg.get("production_mode", DEFAULT_PRODUCTION_MODE)
+        has_setup_pdf = "pdf" in process_cfg
+        default_pdf = process_cfg.get("pdf")
         eras = process_cfg["eras"]
         points = []
         for p in process_cfg["points"]:
             params = {k: v for k, v in p.items() if k not in ("name", "events_total")}
             params.setdefault("production_mode", default_mode)
+            if "pdf" in params:
+                if params["pdf"] == PDF:
+                    del params["pdf"]
+            elif has_setup_pdf and default_pdf != PDF:
+                params["pdf"] = default_pdf
             points.append(
                 Point(
                     process=self.name,
@@ -154,12 +180,12 @@ class XHH(ProcessCustomization):
         return template.format(**point.params)
 
     def gridpack_rel_path(self, point, era=None):
-        # the DSProdGridpacks store mirrors this model's layout level for level:
-        # <process>/<generator>/<comEnergy>/<production_mode>/<gridpack-name>/
+        # <process>/<generator>/<comEnergy>/<pdf>/<production_mode>/<gridpack-name>/
         return os.path.join(
             self.name,
             self.generator,
             self.com_energy(era),
+            self.pdf(point, era),
             self.production_mode(point),
             self.gridpack_name(point),
             "gridpack.tar.xz",

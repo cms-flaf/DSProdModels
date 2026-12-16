@@ -56,6 +56,9 @@ POWHEG_SOURCE = "powhegboxV2_rev3987_date20220622.tar.gz"
 BUILD_SCRAM_ARCH = "slc7_amd64_gcc10"
 BUILD_CMSSW = "CMSSW_12_4_11_patch3"
 
+#: LHAPDF set name baked into the central and generated H POWHEG gridpacks (`lhans1/2 325300`).
+PDF = "NNPDF31_nnlo_as_0118_mc_hessian_pdfas"
+
 
 @register_process
 class H(ProcessCustomization):
@@ -65,6 +68,17 @@ class H(ProcessCustomization):
     def com_energy(self, era=None):
         """Center-of-mass-energy subfolder for `era`: all current eras are Run3 (13.6 TeV)."""
         return "13p6TeV"
+
+    def pdf(self, point, era=None):
+        """LHAPDF set name for `point` (store directory level after `<comEnergy>`)."""
+        if "pdf" in point.params:
+            pdf = point.params["pdf"]
+            if not isinstance(pdf, str) or pdf != PDF:
+                raise ValueError(
+                    f"point {point.name!r}: `H` cards use {PDF!r}, got `pdf`={pdf!r}"
+                )
+            return pdf
+        return PDF
 
     def _cme_dir(self, era=None):
         return os.path.join(_HERE, self.com_energy(era))
@@ -90,6 +104,7 @@ class H(ProcessCustomization):
         expected = PRODUCTION_MODES[self.production_mode(point)]["name"].format(
             **point.params
         )
+        self.pdf(point)
         if point.name != expected:
             raise ValueError(
                 f"point {point.name!r} should be called {expected!r} by its parameters"
@@ -101,10 +116,17 @@ class H(ProcessCustomization):
 
     def enumerate_points(self, process_cfg):
         events_per_job = process_cfg.get("events_per_job", 0)
+        has_setup_pdf = "pdf" in process_cfg
+        default_pdf = process_cfg.get("pdf")
         eras = process_cfg["eras"]
         points = []
         for p in process_cfg["points"]:
             params = {k: v for k, v in p.items() if k not in ("name", "events_total")}
+            if "pdf" in params:
+                if params["pdf"] == PDF:
+                    del params["pdf"]
+            elif has_setup_pdf and default_pdf != PDF:
+                params["pdf"] = default_pdf
             points.append(
                 Point(
                     process=self.name,
@@ -139,12 +161,12 @@ class H(ProcessCustomization):
         return template.format(**point.params)
 
     def gridpack_rel_path(self, point, era=None):
-        # the DSProdGridpacks store mirrors this model's layout level for level:
-        # <process>/<generator>/<comEnergy>/<production_mode>/<gridpack-name>/
+        # <process>/<generator>/<comEnergy>/<pdf>/<production_mode>/<gridpack-name>/
         return os.path.join(
             self.name,
             self.generator,
             self.com_energy(era),
+            self.pdf(point, era),
             self.production_mode(point),
             self.gridpack_name(point),
             "gridpack.tar.xz",
